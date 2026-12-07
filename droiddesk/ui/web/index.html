@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DroidDesk — Android Emulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+
+  <div class="app-shell">
+    <!-- Custom Glass Titlebar -->
+    <header class="titlebar pywebview-drag-region">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="2" width="16" height="20" rx="4" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="12" cy="18.2" r="1" fill="currentColor" />
+            <path d="M9.2 9.5L10.8 11.1L14.8 7.1" stroke="#4ade80" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">DroidDesk <span class="glass-tag">GLASS</span></div>
+          <div class="brand-sub">Android Emulator for Windows</div>
+        </div>
+      </div>
+
+      <div class="titlebar-right no-drag">
+        <div class="device-select-wrap">
+          <span class="dot" id="active-dot"></span>
+          <select id="active-device-select" title="Active running Android device">
+            <option value="">No running emulator</option>
+          </select>
+        </div>
+
+        <button class="glass-btn icon-only" id="btn-refresh" title="Refresh devices &amp; environment">&#x21bb;</button>
+        <span class="status-pill warn" id="env-status-pill">Checking...</span>
+
+        <div class="win-controls">
+          <button class="win-btn" id="btn-min" title="Minimize">&#x2013;</button>
+          <button class="win-btn" id="btn-max" title="Maximize / Restore">&#x25A1;</button>
+          <button class="win-btn" id="btn-fullscreen" title="Fullscreen App (F11)">&#x26F6;</button>
+          <button class="win-btn close" id="btn-close" title="Close">&#x2715;</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Frosted Glass Sidebar -->
+      <aside class="sidebar">
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="devices">
+            <span class="nav-icon">&#x1F4F1;</span>
+            <span>Devices</span>
+          </button>
+          <button class="nav-item" data-tab="apps">
+            <span class="nav-icon">&#x1F4E6;</span>
+            <span>Apps &amp; APKs</span>
+          </button>
+          <button class="nav-item" data-tab="controls">
+            <span class="nav-icon">&#x1F579;&#xFE0F;</span>
+            <span>Controls</span>
+          </button>
+          <button class="nav-item" data-tab="keymapper">
+            <span class="nav-icon">&#x1F3AE;</span>
+            <span>Game Keymapper</span>
+          </button>
+          <button class="nav-item" data-tab="setup">
+            <span class="nav-icon">&#x2699;&#xFE0F;</span>
+            <span>SDK &amp; Setup</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer glass-card">
+          <div class="mini-label">Environment</div>
+          <div class="mini-stat" id="sidebar-sdk-summary">Scanning...</div>
+          <button class="glass-btn small full" id="btn-toggle-log">Toggle Activity Log</button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <!-- TAB 1: DEVICES -->
+        <section class="tab-panel active" id="tab-devices">
+          <div class="panel-header">
+            <div>
+              <h1>Tablet Devices</h1>
+              <p>Boot Android 17 Tablets in screen-matched fullscreen with floating controls</p>
+            </div>
+            <div class="header-actions">
+              <button class="glass-btn" id="btn-emu-fullscreen">Fullscreen</button>
+              <button class="glass-btn" id="btn-emu-windowed">Windowed</button>
+              <button class="glass-btn" id="btn-restart-active">Restart</button>
+              <button class="glass-btn danger" id="btn-shutdown-active">Shut Down</button>
+              <button class="glass-btn accent" id="btn-open-create-avd">+ New Tablet</button>
+            </div>
+          </div>
+
+          <div class="glass-card options-bar">
+            <label class="opt-item">
+              <span>GPU Mode</span>
+              <select id="opt-gpu">
+                <option value="auto">Auto (Recommended)</option>
+                <option value="host">Hardware GPU (host)</option>
+                <option value="swiftshader_indirect">Software (swiftshader)</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+            <label class="opt-item">
+              <span>Camera</span>
+              <select id="opt-camera">
+                <option value="webcam0">Laptop Webcam (webcam0)</option>
+                <option value="emulated">Emulated Camera</option>
+                <option value="virtualscene">Virtual Scene</option>
+                <option value="none">Disabled</option>
+              </select>
+            </label>
+            <label class="toggle-chip"><input type="checkbox" id="opt-enable-mic" checked /><span>Enable Mic</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="opt-fullscreen-cinema" checked /><span>Cinema Fullscreen (No Bezel)</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="opt-cold-boot" /><span>Cold Boot</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="opt-wipe-data" /><span>Wipe Data</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="opt-no-audio" /><span>Mute Audio</span></label>
+          </div>
+
+          <div id="avd-grid" class="avd-grid"></div>
+        </section>
+
+        <!-- TAB 2: APPS & APKS -->
+        <section class="tab-panel" id="tab-apps">
+          <div class="panel-header">
+            <div>
+              <h1>Apps &amp; APK Installer</h1>
+              <p>Install .apk files and manage Android apps on the active emulator</p>
+            </div>
+          </div>
+
+          <div class="glass-card dropzone" id="apk-dropzone">
+            <div class="dropzone-icon">&#x2B07;&#xFE0F;</div>
+            <div class="dropzone-title">Drop .apk file(s) here or browse from Windows</div>
+            <div class="dropzone-sub" id="selected-apk-label">Supports single .apk and split .apk bundles</div>
+            <div class="dropzone-actions">
+              <button class="glass-btn" id="btn-browse-apk">Choose APK File...</button>
+              <button class="glass-btn accent" id="btn-install-apk">Install APK</button>
+              <label class="toggle-chip"><input type="checkbox" id="opt-grant-perms" checked /><span>Auto-grant permissions</span></label>
+            </div>
+          </div>
+
+          <div class="glass-card apps-toolbar">
+            <input type="text" id="app-search" class="glass-input" placeholder="Search package name (e.g. com.whatsapp)..." />
+            <label class="toggle-chip"><input type="checkbox" id="opt-show-system" /><span>System Apps</span></label>
+            <button class="glass-btn" id="btn-refresh-apps">Refresh</button>
+          </div>
+
+          <div id="apps-list" class="apps-list"></div>
+        </section>
+
+        <!-- TAB 3: CONTROLS & TOOLS -->
+        <section class="tab-panel" id="tab-controls">
+          <div class="panel-header">
+            <div>
+              <h1>Device Controls &amp; Tools</h1>
+              <p>Interact with your running Android emulator</p>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="glass-card">
+              <h2>Hardware &amp; Navigation</h2>
+              <div class="key-grid">
+                <button class="glass-btn key-btn" data-key="back">&#x25C0; Back</button>
+                <button class="glass-btn key-btn" data-key="home">&#x25CF; Home</button>
+                <button class="glass-btn key-btn" data-key="recents">&#x25A0; Recents</button>
+                <button class="glass-btn key-btn" data-key="power">&#x23FB; Power</button>
+                <button class="glass-btn key-btn" data-key="volume_up">Vol +</button>
+                <button class="glass-btn key-btn" data-key="volume_down">Vol -</button>
+                <button class="glass-btn" id="btn-rot-portrait">Portrait</button>
+                <button class="glass-btn" id="btn-rot-landscape">Landscape</button>
+                <button class="glass-btn" id="btn-ctrl-reboot" style="grid-column: span 2;">Restart Tablet</button>
+                <button class="glass-btn danger" id="btn-ctrl-shutdown" style="grid-column: span 2;">Shut Down Tablet</button>
+                <button class="glass-btn accent" id="btn-ctrl-emu-fullscreen" style="grid-column: span 2;">Fullscreen</button>
+                <button class="glass-btn" id="btn-ctrl-emu-windowed" style="grid-column: span 2;">Windowed</button>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <h2>Text &amp; Browser</h2>
+              <div class="input-row">
+                <input type="text" id="ctrl-text-input" class="glass-input" placeholder="Type text into Android..." />
+                <button class="glass-btn accent" id="btn-send-text">Send</button>
+              </div>
+              <div class="input-row">
+                <input type="text" id="ctrl-url-input" class="glass-input" value="https://" placeholder="https://example.com" />
+                <button class="glass-btn" id="btn-open-url">Open URL</button>
+              </div>
+            </div>
+
+            <div class="glass-card span-2">
+              <div class="tools-header">
+                <div>
+                  <h2>Screen Capture &amp; File Transfer</h2>
+                  <p class="muted">Save screenshots or send files to /sdcard/Download</p>
+                </div>
+                <div class="header-actions">
+                  <button class="glass-btn" id="btn-push-file">Push File to Android...</button>
+                  <button class="glass-btn accent" id="btn-screenshot">Capture Screenshot</button>
+                </div>
+              </div>
+              <div id="screenshot-preview-wrap" class="screenshot-preview hidden">
+                <img id="screenshot-preview-img" alt="Android screenshot preview" />
+                <div id="screenshot-path-label" class="muted"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: GAME KEYMAPPER -->
+        <section class="tab-panel" id="tab-keymapper">
+          <div class="panel-header">
+            <div>
+              <h1>Game Keymapper</h1>
+              <p>Map keyboard &amp; mouse to touch controls. Press <b>F1</b> to Arm/Pause, <b>F2</b> for Mouse Aim.</p>
+            </div>
+            <div class="header-actions">
+              <button class="glass-btn" id="btn-km-overlay">Map Keys on Live Screen</button>
+              <button class="glass-btn" id="btn-km-capture">Capture Game Screen</button>
+              <button class="glass-btn accent" id="btn-km-arm">Arm Keymapper (F1)</button>
+            </div>
+          </div>
+
+          <div class="glass-card km-toolbar">
+            <label class="opt-item">
+              <span>Profile</span>
+              <select id="km-profile-select"></select>
+            </label>
+            <button class="glass-btn small" id="btn-km-new">+ New</button>
+            <button class="glass-btn small accent" id="btn-km-save">Save</button>
+            <button class="glass-btn small danger" id="btn-km-delete">Delete</button>
+            <span class="km-divider"></span>
+            <button class="glass-btn small" id="btn-km-add-tap">+ Tap Key</button>
+            <button class="glass-btn small" id="btn-km-add-wasd">+ WASD Pad</button>
+            <button class="glass-btn small" id="btn-km-add-aim">+ Mouse Aim</button>
+            <button class="glass-btn small danger" id="btn-km-clear">Clear</button>
+          </div>
+
+          <div class="km-mode-banner glass-card hidden" id="km-mode-banner"></div>
+
+          <div class="keymap-canvas glass-card" id="keymap-canvas">
+            <img id="keymap-bg-img" class="hidden" alt="Game screenshot" />
+            <div class="keymap-empty-hint" id="keymap-empty-hint">
+              Launch your game on the tablet, click <b>Capture Game Screen</b>, then click <b>+ Tap Key</b> or drag pins directly onto HUD buttons.
+            </div>
+            <div id="keymap-overlay"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SDK & SETUP -->
+        <section class="tab-panel" id="tab-setup">
+          <div class="panel-header">
+            <div>
+              <h1>SDK &amp; Environment Setup</h1>
+              <p>Manage Java JDK, Android SDK Command-Line Tools, Emulator &amp; System Images</p>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2>Android SDK Location</h2>
+            <div class="input-row">
+              <input type="text" id="sdk-path-input" class="glass-input" />
+              <button class="glass-btn" id="btn-browse-sdk">Browse...</button>
+              <button class="glass-btn" id="btn-rescan-sdk">Re-Scan</button>
+            </div>
+          </div>
+
+          <div class="checklist-grid" id="setup-checklist"></div>
+
+          <div class="glass-card">
+            <h2>One-Click Installer</h2>
+            <div class="installer-controls">
+              <label class="opt-item">
+                <span>Android Version</span>
+                <select id="install-api">
+                  <option value="android-37.0" selected>Android 17 (API 37.0)</option>
+                  <option value="android-36">Android 16 (API 36)</option>
+                  <option value="android-35">Android 15 (API 35)</option>
+                  <option value="android-34">Android 14 (API 34)</option>
+                </select>
+              </label>
+              <label class="opt-item">
+                <span>Variant</span>
+                <select id="install-variant">
+                  <option value="google_apis_playstore" selected>Google Play Store</option>
+                  <option value="google_apis">Google APIs (No Play Store)</option>
+                </select>
+              </label>
+            </div>
+            <div class="header-actions" style="margin-top: 12px;">
+              <button class="glass-btn" id="btn-install-java">1. Install OpenJDK 17</button>
+              <button class="glass-btn" id="btn-install-cmdline">2. Download Command-Line Tools</button>
+              <button class="glass-btn accent" id="btn-install-sdk-pkgs">3. Install Emulator &amp; System Image</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Activity Log Drawer -->
+    <section class="log-drawer glass-card" id="log-drawer">
+      <div class="log-header">
+        <span>Activity Log</span>
+        <div>
+          <button class="glass-btn small" id="btn-clear-log">Clear</button>
+        </div>
+      </div>
+      <pre id="log-output"></pre>
+    </section>
+  </div>
+
+  <!-- Create AVD Glass Modal -->
+  <div class="modal-backdrop hidden" id="create-avd-modal">
+    <div class="modal-card glass-card">
+      <h2>Create Android Tablet</h2>
+      <div class="form-grid">
+        <label>
+          <span>Device Name</span>
+          <input type="text" id="new-avd-name" class="glass-input" value="Android_17_Tablet" />
+        </label>
+        <label>
+          <span>Tablet Profile</span>
+          <select id="new-avd-profile">
+            <option value="tablet_screen_matched" selected>Tablet 16:10 Fullscreen (Screen-Matched)</option>
+            <option value="pixel_tablet">Pixel Tablet</option>
+            <option value="desktop_large">Large Desktop Tablet</option>
+            <option value="medium_tablet">Medium Tablet</option>
+          </select>
+        </label>
+        <label>
+          <span>System Image</span>
+          <select id="new-avd-image"></select>
+        </label>
+        <label>
+          <span>RAM (MB)</span>
+          <select id="new-avd-ram">
+            <option value="2048">2048 MB</option>
+            <option value="4096" selected>4096 MB (Recommended)</option>
+            <option value="6144">6144 MB</option>
+            <option value="8192">8192 MB</option>
+          </select>
+        </label>
+        <label>
+          <span>Storage Size</span>
+          <select id="new-avd-disk">
+            <option value="8G">8 GB</option>
+            <option value="16G" selected>16 GB</option>
+            <option value="32G">32 GB</option>
+            <option value="64G">64 GB</option>
+            <option value="128G">128 GB</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="glass-btn" id="btn-cancel-avd">Cancel</button>
+        <button class="glass-btn accent" id="btn-submit-avd">Create Device</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Hardware Modal (Preserves Apps & Logins) -->
+  <div class="modal-backdrop hidden" id="edit-hw-modal">
+    <div class="modal-card glass-card">
+      <h2 id="hw-modal-title">Edit Tablet Hardware</h2>
+      <p class="muted" style="color:#86efac;margin-bottom:12px;">
+        Updates RAM, CPU, and expands storage without erasing installed apps, games, or logged-in accounts.
+      </p>
+      <div class="form-grid">
+        <label>
+          <span>RAM (MB)</span>
+          <select id="hw-avd-ram">
+            <option value="2048">2048 MB (2 GB)</option>
+            <option value="4096">4096 MB (4 GB)</option>
+            <option value="6144">6144 MB (6 GB)</option>
+            <option value="8192">8192 MB (8 GB)</option>
+            <option value="12288">12288 MB (12 GB)</option>
+          </select>
+        </label>
+        <label>
+          <span>CPU Cores</span>
+          <select id="hw-avd-cpu">
+            <option value="2">2 Cores</option>
+            <option value="4">4 Cores</option>
+            <option value="6">6 Cores</option>
+            <option value="8">8 Cores</option>
+          </select>
+        </label>
+        <label>
+          <span>Storage Size (Expand Only)</span>
+          <select id="hw-avd-disk">
+            <option value="12G">12 GB</option>
+            <option value="16G">16 GB</option>
+            <option value="24G">24 GB</option>
+            <option value="32G">32 GB</option>
+            <option value="48G">48 GB</option>
+            <option value="64G">64 GB</option>
+            <option value="128G">128 GB</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="glass-btn" id="btn-cancel-hw">Cancel</button>
+        <button class="glass-btn accent" id="btn-submit-hw">Save Hardware (Keep Data)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

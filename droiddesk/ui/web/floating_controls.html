@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DroidDesk Controls</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      height: 100%;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(14, 20, 32, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #f3f7fc;
+    }
+    .grip {
+      cursor: move;
+      padding: 4px 5px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 13px;
+      letter-spacing: -1px;
+    }
+    button {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.09);
+      color: #f3f7fc;
+      border-radius: 999px;
+      height: 28px;
+      padding: 0 8px;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease;
+    }
+    button:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    button.accent {
+      background: rgba(61, 220, 132, 0.88);
+      color: #062112;
+      font-weight: 600;
+      border-color: rgba(167, 243, 208, 0.65);
+    }
+    button.warn {
+      background: rgba(251, 191, 36, 0.20);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    button.danger {
+      background: rgba(244, 63, 94, 0.26);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+    .sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span class="grip pywebview-drag-region" title="Drag control bar">&#x22EE;&#x22EE;</span>
+    <button data-key="back" title="Back">&#x25C0;</button>
+    <button data-key="home" title="Home">&#x25CF;</button>
+    <button data-key="recents" title="Recent Apps">&#x25A0;</button>
+    <span class="sep"></span>
+    <button data-key="volume_down" title="Volume Down">Vol-</button>
+    <button data-key="volume_up" title="Volume Up">Vol+</button>
+    <button id="btn-rot" title="Rotate Screen">&#x21BB;</button>
+    <button id="btn-keymap-toggle" title="Toggle Game Keymapper (F1)">&#x1F3AE; Keys</button>
+    <span class="sep"></span>
+    <button class="warn" id="btn-reboot" title="Restart Android Tablet">&#x21BA; Restart</button>
+    <button class="danger" id="btn-shutdown" title="Shut Down Tablet">&#x23FB; Off</button>
+    <span class="sep"></span>
+    <button id="btn-min-emu" title="Minimize Android to switch laptop window">&#x2013; Min</button>
+    <button class="accent" id="btn-enter-fs" title="Fullscreen on laptop">&#x26F6; Full</button>
+    <button id="btn-exit-fs" title="Switch to movable window">&#x2750; Win</button>
+  </div>
+
+  <script>
+    let landscape = true;
+    function api() { return window.pywebview.api; }
+
+    window.addEventListener("pywebviewready", () => {
+      document.querySelectorAll("[data-key]").forEach((btn) => {
+        btn.addEventListener("click", () => api().active_send_key(btn.dataset.key));
+      });
+      document.getElementById("btn-rot").addEventListener("click", () => {
+        landscape = !landscape;
+        api().active_set_rotation(landscape);
+      });
+      document.getElementById("btn-keymap-toggle").addEventListener("click", async () => {
+        await api().open_keymap_overlay();
+      });
+      document.getElementById("btn-reboot").addEventListener("click", () => api().restart_active_emulator());
+      document.getElementById("btn-shutdown").addEventListener("click", () => api().shutdown_active_emulator());
+      document.getElementById("btn-min-emu").addEventListener("click", () => api().minimize_emulator());
+      document.getElementById("btn-enter-fs").addEventListener("click", () => api().enter_emulator_fullscreen());
+      document.getElementById("btn-exit-fs").addEventListener("click", () => api().exit_emulator_fullscreen());
+    });
+  </script>
+</body>
+</html>

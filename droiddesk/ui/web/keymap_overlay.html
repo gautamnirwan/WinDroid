@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>On-Screen Keymapper</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      color: #f3f7fc;
+    }
+    .overlay-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(8, 12, 20, 0.28);
+      border: 2px solid rgba(61, 220, 132, 0.55);
+      cursor: crosshair;
+    }
+    .toolbar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(14, 20, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      cursor: default;
+    }
+    select, button {
+      font-family: inherit;
+      font-size: 12px;
+      color: #f3f7fc;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.09);
+      height: 30px;
+      padding: 0 10px;
+      cursor: pointer;
+    }
+    select option { background: #141c29; color: #f3f7fc; }
+    button:hover { background: rgba(255, 255, 255, 0.22); }
+    button.accent {
+      background: rgba(61, 220, 132, 0.90);
+      color: #062112;
+      font-weight: 600;
+      border-color: rgba(167, 243, 208, 0.7);
+    }
+    button.danger {
+      background: rgba(244, 63, 94, 0.26);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+    .banner {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(14, 20, 32, 0.90);
+      border: 1px solid rgba(61, 220, 132, 0.6);
+      color: #a7f3d0;
+      font-size: 12.5px;
+      pointer-events: none;
+    }
+    .hidden { display: none !important; }
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(12, 18, 30, 0.84);
+      border: 2px solid #3ddc84;
+      color: #f3f7fc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: grab;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+    }
+    .pin.wasd {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      border-color: #38bdf8;
+      background: rgba(14, 28, 46, 0.58);
+    }
+    .pin.aim {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      border-color: #fbbf24;
+      background: rgba(36, 26, 10, 0.62);
+    }
+    .pin-del {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .hint-footer {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(14, 20, 32, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      color: rgba(235, 242, 252, 0.85);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay-root" id="overlay-root">
+    <div class="toolbar" id="toolbar">
+      <select id="profile-select"></select>
+      <button id="btn-new">+ New</button>
+      <button id="btn-add-tap">+ Tap Key</button>
+      <button id="btn-add-wasd">+ WASD</button>
+      <button id="btn-add-aim">+ Cursor Aim</button>
+      <button id="btn-clear" class="danger">Clear</button>
+      <button id="btn-save-play" class="accent">Save &amp; Play (F1)</button>
+      <button id="btn-pause">Pause Keys</button>
+      <button id="btn-close" class="danger">&#x2715;</button>
+    </div>
+
+    <div class="banner" id="mode-banner">Drag pins onto your BGMI / Free Fire buttons below, then click <b>Save &amp; Play</b>!</div>
+    <div id="pins-layer"></div>
+
+    <div class="hint-footer">
+      In-Game: <b>F1</b> = Pause/Arm Keys &nbsp;•&nbsp; <b>F2</b> or <b>~</b> = Toggle Cursor Lock / Free Mouse &nbsp;•&nbsp; <b>WASD</b> = Move &nbsp;•&nbsp; <b>Left/Right Click</b> = Fire/Scope
+    </div>
+  </div>
+
+  <script>
+    let profiles = [];
+    let active = { name: "BGMI_FreeFire_FPS", bindings: [] };
+    let placeMode = null;
+    let pendingClick = null;
+
+    function api() { return window.pywebview.api; }
+
+    function setBanner(html) {
+      const b = document.getElementById("mode-banner");
+      if (!html) b.classList.add("hidden");
+      else { b.innerHTML = html; b.classList.remove("hidden"); }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderPins() {
+      const layer = document.getElementById("pins-layer");
+      layer.innerHTML = "";
+      for (const b of active.bindings) {
+        const el = document.createElement("div");
+        el.className = `pin ${b.kind}`;
+        el.style.left = `${(b.nx * 100).toFixed(2)}%`;
+        el.style.top = `${(b.ny * 100).toFixed(2)}%`;
+
+        if (b.kind === "wasd") {
+          el.innerHTML = `<span>WASD</span><span style="font-size:10px;opacity:0.8">Move</span><button class="pin-del">&times;</button>`;
+        } else if (b.kind === "aim") {
+          el.innerHTML = `<span>&#x1F3AF; Aim</span><span style="font-size:10px;opacity:0.8">F2 / ~</span><button class="pin-del">&times;</button>`;
+        } else {
+          el.innerHTML = `<span><b>${escapeHtml(b.key)}</b> ${escapeHtml(b.label)}</span><button class="pin-del">&times;</button>`;
+        }
+
+        el.querySelector(".pin-del").addEventListener("click", (e) => {
+          e.stopPropagation();
+          active.bindings = active.bindings.filter((x) => x.id !== b.id);
+          renderPins();
+        });
+
+        el.addEventListener("mousedown", (e) => {
+          if (e.target.classList.contains("pin-del")) return;
+          e.stopPropagation();
+          const root = document.getElementById("overlay-root");
+          const onMove = (mv) => {
+            const rect = root.getBoundingClientRect();
+            b.nx = Math.max(0.02, Math.min(0.98, (mv.clientX - rect.left) / rect.width));
+            b.ny = Math.max(0.02, Math.min(0.98, (mv.clientY - rect.top) / rect.height));
+            el.style.left = `${(b.nx * 100).toFixed(2)}%`;
+            el.style.top = `${(b.ny * 100).toFixed(2)}%`;
+          };
+          const onUp = () => {
+            window.removeEventListener("mousemove", onMove);
+            window.removeEventListener("mouseup", onUp);
+          };
+          window.addEventListener("mousemove", onMove);
+          window.addEventListener("mouseup", onUp);
+        });
+
+        layer.appendChild(el);
+      }
+    }
+
+    function normalizeKey(e) {
+      const k = e.key.toUpperCase();
+      if (k === " ") return "SPACE";
+      if (k === "CONTROL") return "CTRL";
+      if (k === "ARROWUP") return "UP";
+      if (k === "ARROWDOWN") return "DOWN";
+      if (k === "ARROWLEFT") return "LEFT";
+      if (k === "ARROWRIGHT") return "RIGHT";
+      if (k === "`" || k === "~") return "TILDE";
+      if (/^[A-Z0-9]$/.test(k)) return k;
+      if (["TAB", "ENTER", "SHIFT", "ALT", "ESC", "F3", "F4"].includes(k)) return k;
+      return null;
+    }
+
+    async function loadProfiles() {
+      const res = await api().get_keymaps();
+      if (!res.ok) return;
+      profiles = res.profiles || [];
+      const sel = document.getElementById("profile-select");
+      sel.innerHTML = profiles.map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
+      if (profiles.length > 0) {
+        active = JSON.parse(JSON.stringify(profiles[0]));
+        sel.value = active.name;
+      }
+      renderPins();
+    }
+
+    window.addEventListener("pywebviewready", async () => {
+      await loadProfiles();
+
+      document.getElementById("toolbar").addEventListener("click", (e) => e.stopPropagation());
+      document.getElementById("profile-select").addEventListener("change", (e) => {
+        const found = profiles.find((p) => p.name === e.target.value);
+        if (found) {
+          active = JSON.parse(JSON.stringify(found));
+          renderPins();
+        }
+      });
+
+      document.getElementById("btn-new").addEventListener("click", () => {
+        const name = prompt("New game profile name (e.g. BGMI, FreeFire):", "My_Game");
+        if (!name || !name.trim()) return;
+        active = { name: name.trim(), bindings: [] };
+        const sel = document.getElementById("profile-select");
+        const opt = document.createElement("option");
+        opt.value = active.name;
+        opt.textContent = active.name;
+        sel.appendChild(opt);
+        sel.value = active.name;
+        renderPins();
+      });
+
+      document.getElementById("btn-add-tap").addEventListener("click", () => {
+        placeMode = "tap";
+        pendingClick = null;
+        setBanner("Step 1: Click directly on the game button below (Fire, Jump, Scope, etc.)");
+      });
+      document.getElementById("btn-add-wasd").addEventListener("click", () => {
+        placeMode = "wasd";
+        pendingClick = null;
+        setBanner("Click over the movement joystick on the left side of your game.");
+      });
+      document.getElementById("btn-add-aim").addEventListener("click", () => {
+        placeMode = "aim";
+        pendingClick = null;
+        setBanner("Click on the right side of your game for 360° Mouse Aim Look.");
+      });
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        active.bindings = [];
+        renderPins();
+      });
+
+      const root = document.getElementById("overlay-root");
+      root.addEventListener("click", (e) => {
+        if (pendingClick) {
+          const { nx, ny } = pendingClick;
+          pendingClick = null;
+          placeMode = null;
+          setBanner("Bound <b>LMB</b>! Drag pins or click <b>Save &amp; Play</b>.");
+          active.bindings.push({ id: `tap_${Date.now()}`, kind: "tap", label: "Fire", key: "LMB", nx, ny, radius: 0.1, sensitivity: 1.0 });
+          renderPins();
+          return;
+        }
+        if (!placeMode) return;
+        const rect = root.getBoundingClientRect();
+        const nx = Math.max(0.03, Math.min(0.97, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0.03, Math.min(0.97, (e.clientY - rect.top) / rect.height));
+        if (placeMode === "wasd") {
+          active.bindings = active.bindings.filter((b) => b.kind !== "wasd");
+          active.bindings.push({ id: `wasd_${Date.now()}`, kind: "wasd", label: "Move", key: "WASD", nx, ny, radius: 0.10, sensitivity: 1.0 });
+          placeMode = null;
+          setBanner("Placed WASD pad! Drag to adjust or click <b>Save &amp; Play</b>.");
+          renderPins();
+        } else if (placeMode === "aim") {
+          active.bindings = active.bindings.filter((b) => b.kind !== "aim");
+          active.bindings.push({ id: `aim_${Date.now()}`, kind: "aim", label: "Aim Look", key: "MOUSE", nx, ny, radius: 0.10, sensitivity: 1.7 });
+          placeMode = null;
+          setBanner("Placed Mouse Aim! Press <b>F2</b> or <b>~</b> in-game to toggle cursor lock.");
+          renderPins();
+        } else if (placeMode === "tap") {
+          pendingClick = { nx, ny };
+          setBanner("Step 2: Press any keyboard key, Left-Click for <b>LMB</b>, or Right-Click for <b>RMB</b>.");
+        }
+      });
+
+      root.addEventListener("contextmenu", (e) => {
+        if (!pendingClick) return;
+        e.preventDefault();
+        const { nx, ny } = pendingClick;
+        pendingClick = null;
+        placeMode = null;
+        setBanner("Bound <b>RMB</b>! Drag pins or click <b>Save &amp; Play</b>.");
+        active.bindings.push({ id: `tap_${Date.now()}`, kind: "tap", label: "Scope", key: "RMB", nx, ny, radius: 0.1, sensitivity: 1.0 });
+        renderPins();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !pendingClick) {
+          api().close_keymap_overlay();
+          return;
+        }
+        if (!pendingClick) return;
+        const keyName = normalizeKey(e);
+        if (!keyName) return;
+        e.preventDefault();
+        const { nx, ny } = pendingClick;
+        pendingClick = null;
+        placeMode = null;
+        setBanner(`Bound <b>${escapeHtml(keyName)}</b>! Click <b>Save &amp; Play</b> when ready.`);
+        const label = prompt(`Label for [${keyName}]:`, keyName) || keyName;
+        active.bindings.push({ id: `tap_${Date.now()}`, kind: "tap", label: label.trim(), key: keyName, nx, ny, radius: 0.1, sensitivity: 1.0 });
+        renderPins();
+      });
+
+      document.getElementById("btn-save-play").addEventListener("click", async () => {
+        await api().save_and_arm_from_overlay(active);
+      });
+      document.getElementById("btn-pause").addEventListener("click", async () => {
+        await api().stop_keymapper();
+        await api().close_keymap_overlay();
+      });
+      document.getElementById("btn-close").addEventListener("click", () => api().close_keymap_overlay());
+    });
+  </script>
+</body>
+</html>
