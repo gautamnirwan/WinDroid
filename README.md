@@ -1,6 +1,6 @@
-# DroidDesk — Translucent Glass Android Emulator for Windows
+# GlassDroidTab — Translucent Glass Android 17 Tablet Emulator for Windows
 
-**DroidDesk** is a Windows 11 translucent frosted-glass desktop application (`pywebview` + Windows 11 DWM Acrylic + Edge WebView2) that manages the official **Android SDK Emulator (`emulator.exe`)**, **`avdmanager`**, **`sdkmanager`**, and **ADB (`adb.exe`)** so you can boot real Android devices, install `.apk` files, and run Android apps on Windows.
+**GlassDroidTab** (package: `droiddesk`) is a Windows 10/11 translucent frosted-glass desktop application (`pywebview` + Windows 11 DWM Acrylic + Edge WebView2) that manages the official **Android SDK Emulator (`emulator.exe`)**, **`avdmanager`**, **`sdkmanager`**, and **ADB (`adb.exe`)** so you can boot real Android 17 tablet devices, install `.apk` files, map keyboard/mouse game controls, and run Android apps on Windows.
 
 ## Features
 
