@@ -2,20 +2,20 @@
 
 **WinDroid** is a free, open-source Windows 10/11 desktop launcher and controller (`pywebview` + Windows DWM Acrylic + Edge WebView2) built around Google's official **Android SDK Emulator (`emulator.exe`)**, **`avdmanager`**, **`sdkmanager`**, and **ADB (`adb.exe`)**.
 
-It lets you run a full **Android 17 Tablet** on Windows with borderless screen-matched fullscreen mode, a floating translucent glass control bar, persistent RAM/CPU/storage upgrades without wiping apps, and an interactive on-screen **Game Keymapper** (WASD + Mouse Cursor Aim for FPS/MOBA/Racing games).
+It lets you run a full **Android 17 Tablet** on Windows with borderless screen-matched fullscreen mode, a floating control bar, persistent RAM/CPU/storage upgrades without wiping apps, and an interactive on-screen **Game Keymapper** (WASD + Mouse Cursor Aim for FPS/MOBA/Racing games).
 
 ---
 
 ## Features
 
-- **Translucent Frosted-Glass UI (Windows 10/11)**
-  - Frameless acrylic glass interface (`pywebview` + Edge WebView2) with a classic Tkinter fallback (`python -m droiddesk --tk`).
+- **Modern Windows 10/11 Desktop UI**
+  - Frameless interface (`pywebview` + Edge WebView2) with a classic Tkinter fallback (`python -m droiddesk --tk`).
   - Five dedicated tabs: **Devices**, **Apps & APKs**, **Controls**, **Game Keymapper**, and **SDK & Setup**.
 - **Android 17 Tablet Mode & Screen-Matched Fullscreen**
   - Create and manage tablet virtual devices (`Tablet 16:10 Fullscreen`, `Pixel Tablet`, `Large Desktop Tablet`, `Medium Tablet`).
   - Switch cleanly between **Fullscreen** and **Windowed** mode, or minimize Android at any time to use other Windows apps.
   - **Safe Hardware Updates:** Change RAM, CPU cores, and disk storage in **Edit Hardware** without erasing your installed apps, logins, or game data.
-- **Floating Glass Control Bar**
+- **Floating Control Bar**
   - Always-on-top draggable pill bar while Android is running with **Back**, **Home**, **Recent Apps**, **Vol- / Vol+**, **Rotate**, **🎮 Keys** (`F1`), **Restart**, **Shut Down (`Off`)**, **Min**, **Full**, and **Win** controls.
 - **On-Screen Game Keymapper (`F1` / `F2` / `~`)**
   - Transparent overlay directly on top of the live game window (`+ Tap Key`, `+ WASD`, `+ Cursor Aim`, `Save & Play`).
