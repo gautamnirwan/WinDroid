@@ -40,12 +40,17 @@ It lets you run a full **Android 17 Tablet** on Windows with borderless screen-m
 
 ## Instructions: How to Install & Run
 
-### Method 1 — From GitHub Releases (Easiest for Windows Users)
+### Method 1 — Windows App Installer (For Everyone)
 
-1. Download **`WinDroid-Win-App-v1.0.0.zip`** from the [Releases](https://github.com/gautamnirwan/WinDroid/releases) page and extract it to a folder (for example, `C:\WinDroid`).
+1. Download **`WinDroid-Win-App-v1.0.0.zip`** (`~21 MB`) from the [Releases](https://github.com/gautamnirwan/WinDroid/releases) page and extract it to any folder (for example, `C:\WinDroid`).
 2. Double-click **`DroidDesk.exe`** inside the extracted folder.
-3. Open the **SDK & Setup** tab and click to install **OpenJDK 17**, **Android Command-Line Tools**, **Android Emulator**, **Platform-Tools**, and the **Android 17 (`android-37.0`) Play Store x86_64** system image (or place your offline `runtime/` folder next to `DroidDesk.exe`).
-4. Go to **Tablet Devices**, select **`Android_17_Tablet`** (or click **+ New Tablet**), and click **Launch**.
+3. Open the **SDK & Setup** tab and run the 3 built-in setup buttons:
+   - **1. Install OpenJDK 17** (installs Microsoft OpenJDK 17)
+   - **2. Download Command-Line Tools** (fetches official Google Android SDK CLI tools)
+   - **3. Install Emulator & System Image** (defaults to **Android 17 (`android-37.0`) Google Play Store `x86_64`**)
+4. Switch to **Tablet Devices**, select **`Android_17_Tablet`** (or click **+ New Tablet**), and click **Launch**.
+
+> **Portable / Offline Tip:** Once downloaded, if you keep `jdk/`, `android-sdk/`, `avd/`, and `keymaps/` inside a `runtime/` folder next to `DroidDesk.exe`, WinDroid automatically heals AVD paths when copied to any other Windows 10/11 PC.
 
 ---
 
